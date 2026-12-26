@@ -99,7 +99,7 @@ if [ -d ./package/istore/luci ]; then
 	rm -rf ./package/istore
 	echo "iStore packages: $(ls -d ./package/luci-app-store ./package/taskd ./package/luci-lib-taskd ./package/luci-lib-xterm 2>/dev/null | tr '\n' ' ')"
 fi
-# Imported packages may still name the retired feed-local Rust helpers.
+# Imported packages (including feeds/pon_userspace) may still name the retired feed-local Rust helpers.
 # Rewrite those declarations to the current OpenWrt core helpers.
 MIGRATE_RUST_PACKAGE_HELPERS() {
 	local makefile
@@ -112,7 +112,7 @@ MIGRATE_RUST_PACKAGE_HELPERS() {
 				-e '/^PKG_BUILD_DEPENDS:=rust\/host$/d' \
 				"$makefile"
 		fi
-	done < <(find ./package -type f -name Makefile -print0)
+	done < <(find ./package ./feeds -type f -name Makefile -print0)
 }
 MIGRATE_RUST_PACKAGE_HELPERS
 
