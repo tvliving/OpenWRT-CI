@@ -64,7 +64,7 @@ UPDATE_PACKAGE "passwall2" "Openwrt-Passwall/openwrt-passwall2" "main" "pkg"
 
 UPDATE_PACKAGE "easytier" "EasyTier/luci-app-easytier" "main"
 UPDATE_PACKAGE "qmodem" "FUjr/QModem" "main"
-UPDATE_PACKAGE "viking" "VIKINGYFY/packages" "main" "" "axonhub diskmanager gecoosac miniupnpd sing-box luci-app-homeproxy luci-app-timewol luci-app-upnp luci-app-wolplus luci-app-wolultra"
+UPDATE_PACKAGE "viking" "VIKINGYFY/packages" "main" "" "axonhub diskmanager gecoosac miniupnpd sing-box homeproxy luci-app-timewol luci-app-upnp luci-app-wolplus luci-app-wolultra"
 
 UPDATE_PACKAGE "diskman" "sbwml/luci-app-diskman" "main"
 UPDATE_PACKAGE "mosdns" "sbwml/luci-app-mosdns" "v5" "" "v2dat"
@@ -99,20 +99,27 @@ if [ -d ./package/istore/luci ]; then
 	rm -rf ./package/istore
 	echo "iStore packages: $(ls -d ./package/luci-app-store ./package/taskd ./package/luci-lib-taskd ./package/luci-lib-xterm 2>/dev/null | tr '\n' ' ')"
 fi
-# Imported packages (including feeds/pon_userspace) may still name the retired feed-local Rust helpers.
-# Rewrite those declarations to the current OpenWrt core helpers.
+# Migrate both imported packages and the real feed directories behind package/feeds.
 MIGRATE_RUST_PACKAGE_HELPERS() {
 	local makefile
 	while IFS= read -r -d '' makefile; do
-		if grep -Fq 'feeds/packages/lang/rust/' "$makefile" || grep -Fxq 'PKG_BUILD_DEPENDS:=rust/host' "$makefile"; then
-			sed -i \
-				-e "s|\$(TOPDIR)/feeds/packages/lang/rust/rust-package.mk|\$(TOPDIR)/include/rust-package.mk|g" \
-				-e "s|\$(TOPDIR)/feeds/packages/lang/rust/rust-host-build.mk|\$(TOPDIR)/include/rust-host-build.mk|g" \
-				-e "s|\$(TOPDIR)/feeds/packages/lang/rust/rust-values.mk|\$(TOPDIR)/include/rust-values.mk|g" \
-				-e '/^PKG_BUILD_DEPENDS:=rust\/host$/d' \
-				"$makefile"
+		if grep -Fq 'feeds/packages/lang/rust/rust-package.mk' "$makefile"; then
+			# Dynamic Rust binaries also need the target libstd package.
+			sed -i "s/\$(RUST_ARCH_DEPENDS)/\$(RUST_PKG_DEPENDS)/g" "$makefile"
+			# In-tree sources with a lockfile but no vendor tree need registry access.
+			if [[ -f ${makefile%/*}/src/Cargo.lock && ! -d ${makefile%/*}/src/vendor ]] && ! grep -q '^CARGO_PKG_ARGS' "$makefile"; then
+				sed -i '/^include .*rust-package\.mk$/a CARGO_PKG_ARGS:=--locked' "$makefile"
+			fi
 		fi
-	done < <(find ./package ./feeds -type f -name Makefile -print0)
+		sed -i \
+			-e "s|\$(TOPDIR)/feeds/packages/lang/rust/rust-package.mk|\$(TOPDIR)/include/rust-package.mk|g" \
+			-e "s|\$(TOPDIR)/feeds/packages/lang/rust/rust-host-build.mk|\$(TOPDIR)/include/rust-host-build.mk|g" \
+			-e "s|\$(TOPDIR)/feeds/packages/lang/rust/rust-values.mk|\$(TOPDIR)/include/rust-values.mk|g" \
+			-e '/^PKG_BUILD_DEPENDS:=rust\/host$/d' \
+			-e 's|^PKG_BUILD_DEPENDS:=rust/host[[:blank:]]\+|PKG_BUILD_DEPENDS:=|' \
+			"$makefile"
+	done < <(find ./package ./feeds -type f -name Makefile -exec grep -lZF \
+		-e 'feeds/packages/lang/rust/' -e 'PKG_BUILD_DEPENDS:=rust/host' {} +)
 }
 MIGRATE_RUST_PACKAGE_HELPERS
 
