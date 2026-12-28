@@ -388,7 +388,9 @@ jobs:
           fi
 
       - name: Release Firmware
-        uses: softprops/action-gh-release@master
+        id: release
+        uses: softprops/action-gh-release@v2
+        continue-on-error: true
         with:
           tag_name: ${{env.WRT_CONFIG}}-${{env.WRT_INFO}}-${{env.WRT_BRANCH}}-${{env.WRT_DATE}}
           files: ./wrt/upload/*.*
@@ -454,3 +456,39 @@ jobs:
               gh cache delete "$CACHE_ID" --repo "$GH_REPO" ||
                 echo "warning: failed to delete cache $CACHE_ID ($CACHE_KEY)"
             done
+
+      - name: 补传缺失的 Release 资产（gh CLI 重试）
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          TAG="${WRT_CONFIG}-${WRT_INFO}-${WRT_BRANCH}-${WRT_DATE}"
+          [ -d ./wrt/upload ] || { echo "::error::缺少 ./wrt/upload 产物目录"; exit 1; }
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --title "$TAG" --notes "自动编译固件发布" || true
+          for i in 1 2 3 4 5; do
+            echo ">>> 第 $i 次检查并补齐 Release 资产"
+            existing="$(gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/null || true)"
+            missing=()
+            for f in ./wrt/upload/*.*; do
+              [ -f "$f" ] || continue
+              b="$(basename "$f")"
+              if ! printf '%s\n' "$existing" | grep -qxF "$b"; then
+                missing+=("$f")
+              fi
+            done
+            if [ "${#missing[@]}" -eq 0 ]; then
+              echo ">>> ✅ Release 资产已齐全"
+              exit 0
+            fi
+            echo ">>> 待补传 ${#missing[@]} 个资产"
+            if gh release upload "$TAG" "${missing[@]}" --clobber; then
+              echo ">>> ✅ 补传成功"
+              exit 0
+            fi
+            sleep $((i * 20))
+          done
+          echo "::error::Release 资产补传失败（GitHub API 返回 HTML 错误页或限流）"
+          exit 1
