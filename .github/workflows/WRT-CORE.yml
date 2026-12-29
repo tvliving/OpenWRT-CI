@@ -388,13 +388,10 @@ jobs:
           fi
 
       - name: Release Firmware
-        id: release
-        uses: softprops/action-gh-release@v2
-        continue-on-error: true
-        with:
-          tag_name: ${{env.WRT_CONFIG}}-${{env.WRT_INFO}}-${{env.WRT_BRANCH}}-${{env.WRT_DATE}}
-          files: ./wrt/upload/*.*
-          body: |
+        env:
+          GH_REPO: ${{github.repository}}
+          RELEASE_TAG: ${{env.WRT_CONFIG}}-${{env.WRT_INFO}}-${{env.WRT_BRANCH}}-${{env.WRT_DATE}}
+          RELEASE_BODY: |
             这是个平台固件包，内含多个设备！
             请注意选择你需要的设备固件！
             不要问，刷就完事了！
@@ -416,6 +413,61 @@ jobs:
 
             内核版本：${{env.WRT_KVER}}
             插件列表：${{env.WRT_LIST}}
+        run: |
+          set -euo pipefail
+          cd ./wrt/upload
+          declare -A expected
+          for file in *.*; do
+            checksum=$(sha256sum -- "$file")
+            expected["$file"]="sha256:${checksum%% *}"
+          done
+
+          releases="repos/$GITHUB_REPOSITORY/releases"
+          id=
+          max_attempts=4
+          # 上传可能已完成但响应丢失，最后一轮只核对附件，不再上传。
+          for (( attempt=0; attempt<=max_attempts; attempt++ )); do
+            if (( attempt )); then sleep "$((1 << attempt))"; fi
+            if [[ -z "$id" ]]; then
+              match=$(gh api --paginate "$releases?per_page=100" |
+                jq -r --arg tag "$RELEASE_TAG" '.[] | select(.tag_name == $tag) | .id') || continue
+              if [[ -z "$match" ]]; then
+                (( attempt < max_attempts )) || break
+                match=$(gh api "$releases" -f tag_name="$RELEASE_TAG" -f name="$RELEASE_TAG" \
+                  -f body="$RELEASE_BODY" -F draft=true --jq '.id') || continue
+              fi
+              [[ "$match" =~ ^[0-9]+$ ]] || exit 1
+              id=$match
+            fi
+
+            info=$(gh api "$releases/$id" --jq '[.tag_name, .draft] | @tsv') || continue
+            IFS=$'\t' read -r tag draft <<< "$info"
+            [[ "$tag" == "$RELEASE_TAG" ]] || exit 1
+            assets=$(gh api --paginate "$releases/$id/assets?per_page=100" \
+              --jq '.[] | [.name, .state, .digest] | @tsv') || continue
+            declare -A remote=()
+            while IFS=$'\t' read -r name state digest; do
+              [[ -n "$name" ]] && remote["$name"]="$state:$digest"
+            done <<< "$assets"
+            missing=() replace=()
+            for file in "${!expected[@]}"; do
+              [[ ${remote[$file]:-} == "uploaded:${expected[$file]}" ]] && continue
+              if [[ -v "remote[$file]" ]]; then replace+=("$file"); else missing+=("$file"); fi
+            done
+
+            if (( ${#missing[@]} + ${#replace[@]} == 0 )); then
+              echo "已验证 ${#expected[@]} 个发布文件的 SHA256"
+              [[ "$draft" == false ]] && exit 0
+              gh api -X PATCH "$releases/$id" -F draft=false --jq '.html_url' && exit 0
+              continue
+            fi
+            [[ "$draft" == true && "$attempt" -lt "$max_attempts" ]] || break
+            echo "第 $((attempt + 1)) 轮，待上传 ${#missing[@]} 个文件，待替换 ${#replace[@]} 个文件"
+            if (( ${#missing[@]} )); then gh release upload "$RELEASE_TAG" "${missing[@]}" || continue; fi
+            if (( ${#replace[@]} )); then gh release upload "$RELEASE_TAG" --clobber "${replace[@]}" || continue; fi
+          done
+          echo "::error::发布失败 $RELEASE_TAG"
+          exit 1
 
   cache-rollover:
     name: Roll cache generations
@@ -456,39 +508,3 @@ jobs:
               gh cache delete "$CACHE_ID" --repo "$GH_REPO" ||
                 echo "warning: failed to delete cache $CACHE_ID ($CACHE_KEY)"
             done
-
-      - name: 补传缺失的 Release 资产（gh CLI 重试）
-        if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -uo pipefail
-          TAG="${WRT_CONFIG}-${WRT_INFO}-${WRT_BRANCH}-${WRT_DATE}"
-          [ -d ./wrt/upload ] || { echo "::error::缺少 ./wrt/upload 产物目录"; exit 1; }
-          gh release view "$TAG" >/dev/null 2>&1 || \
-            gh release create "$TAG" --title "$TAG" --notes "自动编译固件发布" || true
-          for i in 1 2 3 4 5; do
-            echo ">>> 第 $i 次检查并补齐 Release 资产"
-            existing="$(gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/null || true)"
-            missing=()
-            for f in ./wrt/upload/*.*; do
-              [ -f "$f" ] || continue
-              b="$(basename "$f")"
-              if ! printf '%s\n' "$existing" | grep -qxF "$b"; then
-                missing+=("$f")
-              fi
-            done
-            if [ "${#missing[@]}" -eq 0 ]; then
-              echo ">>> ✅ Release 资产已齐全"
-              exit 0
-            fi
-            echo ">>> 待补传 ${#missing[@]} 个资产"
-            if gh release upload "$TAG" "${missing[@]}" --clobber; then
-              echo ">>> ✅ 补传成功"
-              exit 0
-            fi
-            sleep $((i * 20))
-          done
-          echo "::error::Release 资产补传失败（GitHub API 返回 HTML 错误页或限流）"
-          exit 1
