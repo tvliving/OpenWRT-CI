@@ -342,102 +342,102 @@ cat > target/linux/qualcommbe/dts/ipq5332-be6500-pro-merged.dts <<'DTS_MERGED_EO
 			#address-cells = <1>;
 			#size-cells = <1>;
 
-			partition-0-sbl1: partition@00000000 {
+			partition_0_sbl1: partition@0 {
 				label = "0:sbl1";
 				reg = <0x00000000 0x00180000>;
 				read-only;
 			};
 
-			partition-0-sbl1_1: partition@00180000 {
+			partition_0_sbl1_1: partition@180000 {
 				label = "0:sbl1_1";
 				reg = <0x00180000 0x00180000>;
 				read-only;
 			};
 
-			partition-0-mibib: partition@00300000 {
+			partition_0_mibib: partition@300000 {
 				label = "0:mibib";
 				reg = <0x00300000 0x00100000>;
 				read-only;
 			};
 
-			partition-0-bootconfig: partition@00400000 {
+			partition_0_bootconfig: partition@400000 {
 				label = "0:bootconfig";
 				reg = <0x00400000 0x00080000>;
 				read-only;
 			};
 
-			partition-0-bootconfig1: partition@00480000 {
+			partition_0_bootconfig1: partition@480000 {
 				label = "0:bootconfig1";
 				reg = <0x00480000 0x00080000>;
 				read-only;
 			};
 
-			partition-0-qsee: partition@00500000 {
+			partition_0_qsee: partition@500000 {
 				label = "0:qsee";
 				reg = <0x00500000 0x00380000>;
 				read-only;
 			};
 
-			partition-0-qsee_1: partition@00880000 {
+			partition_0_qsee_1: partition@880000 {
 				label = "0:qsee_1";
 				reg = <0x00880000 0x00380000>;
 				read-only;
 			};
 
-			partition-0-devcfg: partition@00c00000 {
+			partition_0_devcfg: partition@c00000 {
 				label = "0:devcfg";
 				reg = <0x00c00000 0x00080000>;
 				read-only;
 			};
 
-			partition-0-devcfg_1: partition@00c80000 {
+			partition_0_devcfg_1: partition@c80000 {
 				label = "0:devcfg_1";
 				reg = <0x00c80000 0x00080000>;
 				read-only;
 			};
 
-			partition-0-tme: partition@00d00000 {
+			partition_0_tme: partition@d00000 {
 				label = "0:tme";
 				reg = <0x00d00000 0x00080000>;
 				read-only;
 			};
 
-			partition-0-tme_1: partition@00d80000 {
+			partition_0_tme_1: partition@d80000 {
 				label = "0:tme_1";
 				reg = <0x00d80000 0x00080000>;
 				read-only;
 			};
 
-			partition-0-cdt: partition@00e00000 {
+			partition_0_cdt: partition@e00000 {
 				label = "0:cdt";
 				reg = <0x00e00000 0x00080000>;
 				read-only;
 			};
 
-			partition-0-cdt_1: partition@00e80000 {
+			partition_0_cdt_1: partition@e80000 {
 				label = "0:cdt_1";
 				reg = <0x00e80000 0x00080000>;
 				read-only;
 			};
 
-			partition-0-appsblenv: partition@00f00000 {
+			partition_0_appsblenv: partition@f00000 {
 				label = "0:appsblenv";
 				reg = <0x00f00000 0x00080000>;
 			};
 
-			partition-0-appsbl: partition@00f80000 {
+			partition_0_appsbl: partition@f80000 {
 				label = "0:appsbl";
 				reg = <0x00f80000 0x00180000>;
 				read-only;
 			};
 
-			partition-0-appsbl_1: partition@01100000 {
+			partition_0_appsbl_1: partition@1100000 {
 				label = "0:appsbl_1";
 				reg = <0x01100000 0x00180000>;
 				read-only;
 			};
 
-			partition-0-art: partition@01280000 {
+			partition_0_art: partition@1280000 {
 				label = "0:art";
 				reg = <0x01280000 0x00200000>;
 				read-only;
@@ -467,13 +467,13 @@ cat > target/linux/qualcommbe/dts/ipq5332-be6500-pro-merged.dts <<'DTS_MERGED_EO
 				};
 			};
 
-			partition-0-training: partition@01480000 {
+			partition_0_training: partition@1480000 {
 				label = "0:training";
 				reg = <0x01480000 0x00080000>;
 				read-only;
 			};
 
-			partition-0-license: partition@01500000 {
+			partition_0_license: partition@1500000 {
 				label = "0:license";
 				reg = <0x01500000 0x00040000>;
 				read-only;
@@ -483,7 +483,7 @@ cat > target/linux/qualcommbe/dts/ipq5332-be6500-pro-merged.dts <<'DTS_MERGED_EO
 			 * 为单一 490.75 MiB rootfs（UBI 覆盖整片可用 NAND）。
 			 * 需配合 xiaomi_be6500-pro-merged U-Boot 与大分区 MIBIB 使用。
 			 */
-			partition-rootfs: partition@01540000 {
+			partition_rootfs: partition@1540000 {
 				label = "rootfs";
 				reg = <0x01540000 0x1eac0000>;
 			};
