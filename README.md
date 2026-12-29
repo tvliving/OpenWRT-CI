@@ -72,6 +72,12 @@ Config——自定义配置
   在 `defconfig` 前补 DTS + `filogic.mk` 设备块（目前：HY3000、TR3000-512M）。
 - **新增机型 Cudy TR3000 512MB 硬改版**：`MTK-TR3000-512M.yml` + `Config/TR3000-512M-WIFI-YES.txt`
   + `Scripts/TR3000-512M.sh`；定时与 `MTK-HY3000` 一致（每周一、周四 04:00）。
+- **新增机型 Xiaomi BE6500 Pro（IPQ5332/AP-MI01.2，512MiB NAND）**：
+  `QCB-XIAOMI-BE6500-PRO.yml` + `Config/IPQ53XX-BE6500-PRO.txt`（默认分区，rootfs 45MiB）
+  + `Config/IPQ53XX-BE6500-PRO-MERGED.txt`（合并大分区，rootfs 490.75MiB）
+  + `Scripts/Xiaomi-BE6500-Pro.sh`（真机 SSH 实测注入 DTS + `ipq53xx.mk` 设备块）。
+  配套 U-Boot 见 `tvliving/uboot-qsdk12.5-build` 的
+  `xiaomi_be6500-pro-stock` 与 `xiaomi_be6500-pro-merged`。
 
 
 ## Star History

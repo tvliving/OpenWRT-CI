@@ -15,6 +15,9 @@ case "$WRT_CONFIG" in
 	TR3000-512M*)
 		bash "$GITHUB_WORKSPACE/Scripts/TR3000-512M.sh"
 		;;
+	IPQ53XX-BE6500-PRO*)
+		bash "$GITHUB_WORKSPACE/Scripts/Xiaomi-BE6500-Pro.sh"
+		;;
 	*)
 		echo "no device injection needed for $WRT_CONFIG"
 		;;

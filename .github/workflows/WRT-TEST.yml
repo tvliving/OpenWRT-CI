@@ -17,6 +17,8 @@ on:
           - AIROHA-AN7581
           - AIROHA-AN7583
           - IPQ53XX
+          - IPQ53XX-BE6500-PRO
+          - IPQ53XX-BE6500-PRO-MERGED
           - IPQ60XX-WIFI-NO
           - IPQ60XX-WIFI-YES
           - IPQ807X-WIFI-NO
