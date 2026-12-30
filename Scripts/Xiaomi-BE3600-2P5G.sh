@@ -12,11 +12,10 @@ mkdir -p target/linux/qualcommbe/dts
 cp -f "$DEV/dts/ipq5332-xiaomi-be3600-2p5g.dts" target/linux/qualcommbe/dts/
 cp -f "$DEV/dts/ipq5332-xiaomi-be3600-2p5g-merged.dts" target/linux/qualcommbe/dts/
 
-# 2. 注入真机驱动补丁（ath12k 256MiB 低内存优化；内核 6.18）
-#    注意：VIKINGYFY 内核 6.18.68 已自带完整 YT921x/Y92xx DSA 驱动
-#    （generic/pending-6.18/967-27 起），不再注入社区 9990 全量回移补丁。
-mkdir -p package/kernel/mac80211/patches/ath12k
-cp -f "$DEV/ath12k-patches/"*.patch package/kernel/mac80211/patches/ath12k/
+# 2. 驱动跟随主仓库：内核 6.18.68 已自带完整 YT921x/Y92xx DSA 驱动
+#    （generic/pending-6.18/967-27 起），mac80211 为 backports-v7.2 (Release 92)。
+#    社区 RD15 的 9990/9991 DSA 回移补丁与 990~996 ath12k 低内存补丁
+#    基于 backports-v7.2-rc4，与当前主仓库基线冲突，故均不注入。
 
 # 3. 设备内核选项（YT921x/Y92xx DSA + PWM LED）
 CFG="target/linux/qualcommbe/ipq53xx/config-default"
