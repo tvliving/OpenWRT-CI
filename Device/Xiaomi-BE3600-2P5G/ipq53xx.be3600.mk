@@ -24,7 +24,7 @@ TARGET_DEVICES += xiaomi_be3600_2p5g
 
 # Xiaomi BE3600 2.5G (RD15) - merged large
 
-define Device/xiaomi_be3600_2p5g_merged
+define Device/xiaomi_be3600_2p5g-merged
 	$(call Device/FitImageLzma)
 	$(call Device/UbiFit)
 	DEVICE_VENDOR := Xiaomi
