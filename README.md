@@ -89,3 +89,79 @@ Config——自定义配置
    <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=vikingyfy/openwrt-ci&type=date&legend=top-left" />
  </picture>
 </a>
+
+---
+
+# 项目介绍 · VIKINGYFY/OpenWRT-CI
+
+`VIKINGYFY/OpenWRT-CI` 是一套基于 [ImmortalWrt](https://github.com/immortalwrt/immortalwrt) 的**多平台自动化固件编译与发布流水线**，以自用版 [VIKINGYFY/immortalwrt](https://github.com/VIKINGYFY/immortalwrt) 为源码，按芯片平台拆分 workflow、矩阵并行编译，每天 **05:00** 自动构建并发布 Release。固件信息中标注的时间为编译开始时间，便于核对上游源码提交时间。
+
+## 核心特性
+
+| 项目 | 说明 |
+|---|---|
+| 上游源码 | 官方 `immortalwrt/immortalwrt` / 自用 `VIKINGYFY/immortalwrt`（`owrt` 分支） |
+| 覆盖平台 | MediaTek filogic、Qualcomm Qualcommax（IPQ53XX / IPQ60XX / IPQ807X / IPQ95XX）、Airoha（AN7581 / AN7583）、Rockchip、x86 |
+| 编译节奏 | 每日 05:00 自动触发，支持 `workflow_dispatch` 手动编译与自定义 `PACKAGE` 插件参数 |
+| 构建加速 | 启用 `CONFIG_CCACHE=y`，配合 `Cache-Clean` / `Auto-Clean` 定期清理缓存与旧产物 |
+| 设备粒度 | `CONFIG_TARGET_MULTI_PROFILE=y` + `CONFIG_TARGET_PER_DEVICE_ROOTFS=y`，按机型生成独立 rootfs |
+| 界面语言 | 默认简体中文（`CONFIG_LUCI_LANG_zh_Hans=y`） |
+
+## 默认固件配置
+
+| 配置项 | 默认值 |
+|---|---|
+| 默认主题 | `vantage`（另内置 argon / aurora / fluent / footstrap / kucat / shadcn 可切换） |
+| 主题配色 | 主色 `#31a1a1`、Bing 背景、背景透明度 `0.5`、常规字重 |
+| 主机名 / Wi-Fi 名称 | `OWRT` / `OWRT`、`OWRT_5G` |
+| 管理地址 | `192.168.10.1` |
+| 登录密码 | 默认无密码（首次进入可自行设置） |
+| Wi-Fi 密码 | `12345678`（WPA2-PSK / WPA3-SAE） |
+
+## 默认增强插件
+
+在 ImmortalWrt 基础上按 `Config/GENERAL.txt` 增补并调优：`luci-app-homeproxy`、`luci-app-autoreboot`、`luci-app-gecoosac`、`luci-app-diskmanager`、`luci-app-natmapt`、`luci-app-samba4`、`luci-app-upnp`、`luci-app-wolultra`，以及自用 `luci-app-router-tool`；同时移除 `luci-app-attendedsysupgrade` 与旧版 `luci-app-wol`，保留 nftables 全套、bonding、DSA、NVMe、FUSE/Btrfs 等内核模块。
+
+## 工作流与目录
+
+- `.github/workflows/`：`WRT-CORE.yml` 为公用编译核心，`MTK-ALL` / `QCA-ALL` / `QCB-ALL` / `OWRT-ALL` / `AIROHA-ALL` 按平台矩阵调用，`WRT-TEST` 仅输出配置，`Auto-Clean` / `Cache-Clean` 负责清理。
+- `Config/`：按平台与无线配置拆分的 `.config` 片段（14 份）。
+- `Scripts/`：`Settings.sh`（默认主题、IP、主机名、语言）、`Packages.sh`（主题与插件源）、`Handles.sh`（argon 主题字体与配色、菜单调整）。
+
+## 界面预览
+
+> 以下为按本仓库默认配置（vantage 主题、OWRT、192.168.10.1、简体中文）渲染的 LuCI 后台界面预览，用于展示默认首页与主要功能页面。
+
+### 登录界面
+
+![登录界面](screenshots/01-login.png)
+
+### 🏠 后台首页（状态 → 概览）
+
+系统信息、CPU / 内存 / 闪存、LAN/WAN 接口、双频无线与插件运行状态一览。
+
+![后台首页概览](screenshots/02-overview.png)
+
+### 📶 网络 → 无线
+
+2.4 GHz / 5 GHz 双频配置与已连接客户端列表，默认 SSID `OWRT` / `OWRT_5G`。
+
+![无线设置界面](screenshots/03-wireless.png)
+
+### 📦 系统 → 软件包
+
+默认集成的 HomeProxy、NATMap、磁盘管理、Samba4、路由器工具等 LuCI 应用。
+
+![软件包管理界面](screenshots/04-packages.png)
+
+### 🎨 系统 → 主题设置
+
+默认 vantage 主题，支持 argon / aurora / fluent / footstrap / kucat / shadcn 一键切换。
+
+![主题设置界面](screenshots/05-theme.png)
+
+### 🛒 iStore 软件中心
+
+本 fork 已内置 iStore（`taskd` / `luci-lib-taskd` / `luci-lib-xterm` / `luci-app-store`），统一 ipk/opkg 包管理，中文界面开箱即用。
+
+![iStore 软件中心界面](screenshots/06-istore.png)
