@@ -8,7 +8,7 @@
  * - PPE port1 <- PCS0 <- QCA8081 2.5G PHY at MDIO 0x0c (the 2.5G port)
  *   PPE port2 <- PCS1 <- 2500base-x fixed link to a Motorcomm YT9215S
  *   switch with the three 1G ports (initialised by stock U-Boot).
- * - SPI NAND GD5F1GM7REYIG 128 MiB on QPIC, host ECC 4 bit / 512 B as
+ * - SPI NAND GD5F1GM7REYIG 128 MiB on QPIC, host ECC 8 bit / 512 B as
  *   stock; partitions from SMEM (rootfs = mtd slot 0, rootfs_1 = slot 1).
  * - Wi-Fi: integrated 2.4G (stock board_id 0x13) + QCN6432 5G (0x60).
  *
