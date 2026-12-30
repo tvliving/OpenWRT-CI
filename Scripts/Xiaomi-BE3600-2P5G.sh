@@ -12,15 +12,15 @@ mkdir -p target/linux/qualcommbe/dts
 cp -f "$DEV/dts/ipq5332-xiaomi-be3600-2p5g.dts" target/linux/qualcommbe/dts/
 cp -f "$DEV/dts/ipq5332-xiaomi-be3600-2p5g-merged.dts" target/linux/qualcommbe/dts/
 
-# 2. 注入真机驱动补丁（YT9215S DSA + ath12k 低内存；内核 6.18）
-mkdir -p target/linux/qualcommbe/patches-6.18 \
-         package/kernel/mac80211/patches/ath12k
-cp -f "$DEV/patches-6.18/"*.patch target/linux/qualcommbe/patches-6.18/
+# 2. 注入真机驱动补丁（ath12k 256MiB 低内存优化；内核 6.18）
+#    注意：VIKINGYFY 内核 6.18.68 已自带完整 YT921x/Y92xx DSA 驱动
+#    （generic/pending-6.18/967-27 起），不再注入社区 9990 全量回移补丁。
+mkdir -p package/kernel/mac80211/patches/ath12k
 cp -f "$DEV/ath12k-patches/"*.patch package/kernel/mac80211/patches/ath12k/
 
-# 3. 设备内核选项（YT9215S DSA + PWM LED）
+# 3. 设备内核选项（YT921x/Y92xx DSA + PWM LED）
 CFG="target/linux/qualcommbe/ipq53xx/config-default"
-for opt in CONFIG_NET_DSA_YT921X=y CONFIG_NET_DSA_TAG_YT921X=y CONFIG_LEDS_PWM=y; do
+for opt in CONFIG_NET_DSA_YT92XX=y CONFIG_NET_DSA_TAG_YT921X=y CONFIG_LEDS_PWM=y; do
     grep -q "^$opt$" "$CFG" || echo "$opt" >> "$CFG"
 done
 
