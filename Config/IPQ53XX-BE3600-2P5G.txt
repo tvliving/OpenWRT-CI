@@ -1,0 +1,5 @@
+#设备平台：Xiaomi BE3600 2.5G RD15 (默认分区)
+CONFIG_TARGET_qualcommbe=y
+CONFIG_TARGET_qualcommbe_ipq53xx=y
+#设备列表
+CONFIG_TARGET_DEVICE_qualcommbe_ipq53xx_DEVICE_xiaomi_be3600_2p5g=y

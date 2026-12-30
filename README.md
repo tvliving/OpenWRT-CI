@@ -78,6 +78,12 @@ Config——自定义配置
   + `Scripts/Xiaomi-BE6500-Pro.sh`（真机 SSH 实测注入 DTS + `ipq53xx.mk` 设备块）。
   配套 U-Boot 见 `tvliving/uboot-qsdk12.5-build` 的
   `xiaomi_be6500-pro-stock` 与 `xiaomi_be6500-pro-merged`。
+- **新增机型 Xiaomi BE3600 2.5G / RD15（IPQ5332/AP-MI04.1-C2，128MiB NAND，256MiB RAM）**：
+  `QCB-XIAOMI-BE3600-2P5G.yml` + `Config/IPQ53XX-BE3600-2P5G.txt`（官方分区）
+  + `Config/IPQ53XX-BE3600-2P5G-MERGED.txt`（合并大分区，rootfs 111.75MiB）
+  + `Scripts/Xiaomi-BE3600-2P5G.sh`（注入真机验证的 YT9215S DSA、ath12k 低内存补丁与双分区 DTS）。
+  每套均产出 `factory.ubi` 与 `sysupgrade.bin`，配套 U-Boot / MIBIB 见
+  `tvliving/uboot-qsdk12.5-build` 的 `build-xiaomi-be3600-2p5g.yml`。
 
 
 ## Star History
