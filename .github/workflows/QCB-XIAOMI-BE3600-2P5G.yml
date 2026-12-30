@@ -36,6 +36,57 @@ jobs:
         CONFIG: [IPQ53XX-BE3600-2P5G, IPQ53XX-BE3600-2P5G-MERGED]
         SOURCE: [VIKINGYFY/immortalwrt]
         BRANCH: [owrt]
+        include:
+          # 官方分区 rootfs UBI 仅 193 LEB (~24 MiB)，主仓库全量插件超出容量；
+          # 仅对 stock 裁剪大体积可选插件/驱动，核心配置与主题仍跟随主仓库。
+          - CONFIG: IPQ53XX-BE3600-2P5G
+            PACKAGE: |
+              # CONFIG_PACKAGE_luci-app-homeproxy is not set
+              # CONFIG_PACKAGE_luci-app-samba4 is not set
+              # CONFIG_PACKAGE_samba4-libs is not set
+              # CONFIG_PACKAGE_kmod-fs-ksmbd is not set
+              # CONFIG_PACKAGE_kmod-fs-btrfs is not set
+              # CONFIG_PACKAGE_kmod-fs-nfs is not set
+              # CONFIG_PACKAGE_kmod-fs-nfs-common is not set
+              # CONFIG_PACKAGE_kmod-fs-nfs-v4 is not set
+              # CONFIG_PACKAGE_kmod-nvme is not set
+              # CONFIG_PACKAGE_nvme-cli is not set
+              # CONFIG_PACKAGE_libnvme is not set
+              # CONFIG_PACKAGE_smartmontools is not set
+              # CONFIG_PACKAGE_smartmontools-drivedb is not set
+              # CONFIG_PACKAGE_luci-app-diskmanager is not set
+              # CONFIG_PACKAGE_luci-app-gecoosac is not set
+              # CONFIG_PACKAGE_luci-app-natmapt is not set
+              # CONFIG_PACKAGE_luci-app-upnp is not set
+              # CONFIG_PACKAGE_luci-app-wolultra is not set
+              # CONFIG_PACKAGE_luci-app-autoreboot is not set
+              # CONFIG_PACKAGE_fullconenat-sonic is not set
+              # CONFIG_PACKAGE_libimobiledevice is not set
+              # CONFIG_PACKAGE_usbmuxd is not set
+              # CONFIG_PACKAGE_kmod-ovpn-backports is not set
+              # CONFIG_PACKAGE_kmod-wireguard is not set
+              # CONFIG_PACKAGE_kmod-tun is not set
+              # CONFIG_PACKAGE_kmod-sound-core is not set
+              # CONFIG_PACKAGE_kmod-usb-audio is not set
+              # CONFIG_PACKAGE_kmod-usb-storage-extras is not set
+              # CONFIG_PACKAGE_kmod-usb-net-asix is not set
+              # CONFIG_PACKAGE_kmod-usb-net-asix-ax88179 is not set
+              # CONFIG_PACKAGE_kmod-usb-net-cdc-eem is not set
+              # CONFIG_PACKAGE_kmod-usb-net-cdc-mbim is not set
+              # CONFIG_PACKAGE_kmod-usb-net-huawei-cdc-ncm is not set
+              # CONFIG_PACKAGE_kmod-usb-net-sierrawireless is not set
+              # CONFIG_PACKAGE_kmod-bonding is not set
+              # CONFIG_PACKAGE_kmod-dummy is not set
+              # CONFIG_PACKAGE_kmod-veth is not set
+              # CONFIG_PACKAGE_proto-bonding is not set
+              # CONFIG_PACKAGE_coremark is not set
+              # CONFIG_PACKAGE_htop is not set
+              # CONFIG_PACKAGE_iperf3 is not set
+              # CONFIG_PACKAGE_stuntman-client is not set
+              # CONFIG_PACKAGE_openssl-util is not set
+              # CONFIG_PACKAGE_openssh-sftp-server is not set
+          - CONFIG: IPQ53XX-BE3600-2P5G-MERGED
+            PACKAGE: ""
 
     #调用公用编译核心WRT-CORE.yml
     uses: ./.github/workflows/WRT-CORE.yml
@@ -61,6 +112,6 @@ jobs:
       #源码名称
       WRT_SOURCE: ${{matrix.SOURCE}}
       #插件调整
-      WRT_PACKAGE: ${{inputs.PACKAGE}}
+      WRT_PACKAGE: ${{inputs.PACKAGE || matrix.PACKAGE}}
       #仅输出配置文件
       WRT_TEST: ${{inputs.TEST || false}}
