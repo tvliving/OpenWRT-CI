@@ -124,4 +124,31 @@ if [[ "$WRT_CONFIG" == "IPQ53XX-BE3600-PRO-RN01" || "$WRT_CONFIG" == "IPQ53XX-BE
 	sed -i '/^CONFIG_TARGET_ROOTFS_INITRAMFS=/d; /^# CONFIG_TARGET_ROOTFS_INITRAMFS is not set$/d' ./.config
 	echo "CONFIG_TARGET_ROOTFS_INITRAMFS=y" >> ./.config
 	echo "initramfs-factory.ubi enabled for $WRT_CONFIG"
+
+#原厂 U-Boot bootmiwifi 从 rootfs/rootfs_1 UBI 读取 kernel + ubi_rootfs 卷；
+#注入平台升级脚本，使 sysupgrade 将 kernel/ubi_rootfs/rootfs_data 写回当前启动槽，
+#而不是通用 nand.sh 默认的 rootfs 卷名（否则重启后找不到根文件系统）。
+mkdir -p ./target/linux/qualcommbe/base-files/lib/upgrade
+cat > ./target/linux/qualcommbe/base-files/lib/upgrade/platform.sh <<'PLAT_EOF'
+# Xiaomi BE3600 Pro (RN01) / BE6500 Pro stock dual-slot sysupgrade
+PART_NAME=firmware
+REQUIRE_IMAGE_METADATA=1
+
+platform_check_image() {
+	return 0
+}
+
+platform_do_upgrade() {
+	local slot=rootfs
+	grep -q 'ubi.mtd=rootfs_1' /proc/cmdline && slot=rootfs_1
+	CI_UBIPART="$slot"
+	CI_KERN_UBIPART="$slot"
+	CI_ROOT_UBIPART="$slot"
+	CI_DATA_UBIPART="$slot"
+	CI_KERNPART=kernel
+	CI_ROOTPART=ubi_rootfs
+	nand_do_upgrade "$1"
+}
+PLAT_EOF
+chmod 755 ./target/linux/qualcommbe/base-files/lib/upgrade/platform.sh
 fi
