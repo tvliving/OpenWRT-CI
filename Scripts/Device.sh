@@ -21,6 +21,9 @@ case "$WRT_CONFIG" in
 	IPQ53XX-BE3600-2P5G*)
 		bash "$GITHUB_WORKSPACE/Scripts/Xiaomi-BE3600-2P5G.sh"
 		;;
+	IPQ53XX-BE3600-PRO-RN01*)
+		bash "$GITHUB_WORKSPACE/Scripts/Xiaomi-BE3600-PRO-RN01.sh"
+		;;
 	*)
 		echo "no device injection needed for $WRT_CONFIG"
 		;;

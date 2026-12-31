@@ -171,3 +171,9 @@ Config——自定义配置
 本 fork 已内置 iStore（`taskd` / `luci-lib-taskd` / `luci-lib-xterm` / `luci-app-store`），统一 ipk/opkg 包管理，中文界面开箱即用。
 
 ![iStore 软件中心界面](screenshots/06-istore.png)
+
+- **新增机型 Xiaomi BE3600 Pro / RN01（IPQ5332/AP-MI04.1-C2，128MiB NAND，256MiB RAM）**：
+  `QCB-XIAOMI-BE3600-PRO-RN01.yml` + `Config/IPQ53XX-BE3600-PRO-RN01.txt`（官方分区）
+  + `Config/IPQ53XX-BE3600-PRO-RN01-MERGED.txt`（合并大分区，rootfs 111.75MiB）
+  + `Scripts/Xiaomi-BE3600-PRO-RN01.sh`（真机 YT9215S DSA、ath12k caldata、PWM LED、reset 按键）。
+  配套 U-Boot / MIBIB 见 `tvliving/uboot-qsdk12.5-build` 的 `build-xiaomi-be3600-pro-rn01.yml`。
