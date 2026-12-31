@@ -177,3 +177,21 @@ Config——自定义配置
   + `Config/IPQ53XX-BE3600-PRO-RN01-MERGED.txt`（合并大分区，rootfs 111.75MiB）
   + `Scripts/Xiaomi-BE3600-PRO-RN01.sh`（真机 YT9215S DSA、ath12k caldata、PWM LED、reset 按键）。
   配套 U-Boot / MIBIB 见 `tvliving/uboot-qsdk12.5-build` 的 `build-xiaomi-be3600-pro-rn01.yml`。
+
+## Xiaomi BE3600 Pro (RN01) / BE6500 Pro 官方式刷机（不刷 U-Boot / MIBIB）
+
+这两台机型的 XBL 开启 Secure Boot，原厂 APPSBL 带小米 OEM X.509 证书链，无法刷入自编译 U-Boot。
+因此采用与 Xiaomi AX5400 / AX6000 相同的官方式双槽刷入：保留原厂 MIBIB、APPSBL/APPSBL_1 与 APPSBLENV，
+先向**非活动** rootfs 槽写入仅含 `kernel` 卷的 `initramfs-factory.ubi`，切换启动槽后由 initramfs 启动，
+再执行 `sysupgrade -n -v` 永久安装。两机型原厂分区均为 `mtd19 = rootfs`、`mtd20 = rootfs_1`。
+
+1. 开启 SSH（XMIR Patch 或已开 SSH），上传 `*-initramfs-factory.ubi` 到 `/tmp/`。
+2. 查看当前启动槽：`nvram get flag_boot_rootfs`（`0 = rootfs / mtd19`，`1 = rootfs_1 / mtd20`）。
+3. 刷入非活动槽并切换标记：
+   - 返回 `0`：`ubiformat /dev/mtd20 -y -f /tmp/<initramfs-factory.ubi> && nvram set flag_boot_rootfs=1 && nvram set flag_last_success=1 && nvram commit`
+   - 返回 `1`：`ubiformat /dev/mtd19 -y -f /tmp/<initramfs-factory.ubi> && nvram set flag_boot_rootfs=0 && nvram set flag_last_success=0 && nvram commit`
+4. `reboot` 进入 OpenWrt initramfs，上传 `*-squashfs-sysupgrade.bin` 到 `/tmp/`。
+5. `sysupgrade -n -v /tmp/<sysupgrade.bin>` 永久写入并重启。
+
+> 注意：`initramfs-factory.ubi` 只用于首次过渡，不能作为正式固件长期运行。
+> Xiaomi BE3600 2.5G（RD15）未带 OEM 证书链，仍沿用自建 U-Boot + 合并分区 MIBIB 的 factory/sysupgrade 方式，不受影响。

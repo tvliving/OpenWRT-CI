@@ -7,10 +7,9 @@ DEV="$GITHUB_WORKSPACE/Device/Xiaomi-BE3600-PRO-RN01"
 
 echo "== Xiaomi BE3600 Pro (RN01): 注入设备支持 =="
 
-# 1. 注入真机兼容 DTS（stock / merged）
+# 1. 注入真机兼容 DTS（原厂双槽分区，沿用原厂 U-Boot/MIBIB）
 mkdir -p target/linux/qualcommbe/dts
 cp -f "$DEV/dts/ipq5332-xiaomi-be3600-pro-rn01.dts" target/linux/qualcommbe/dts/
-cp -f "$DEV/dts/ipq5332-xiaomi-be3600-pro-rn01-merged.dts" target/linux/qualcommbe/dts/
 
 # 2. 驱动跟随主仓库：内核 6.18.68 已自带完整 YT921x/Y92xx DSA 驱动
 #    （generic/pending-6.18/967-27 起），mac80211 为 backports-v7.2 (Release 92)。
@@ -78,4 +77,4 @@ if ! grep -q 'TARGET_DEVICES += xiaomi_be3600_pro_rn01' "$MK"; then
     cat "$DEV/ipq53xx.be3600pro-rn01.mk" >> "$MK"
 fi
 
-echo "Xiaomi BE3600 Pro (RN01) device injection done (stock + merged)"
+echo "Xiaomi BE3600 Pro (RN01) device injection done (stock dual-slot, AX6000-style)"

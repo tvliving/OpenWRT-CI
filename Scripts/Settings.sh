@@ -115,3 +115,13 @@ if [[ "${WRT_TARGET^^}" == *"QUALCOMMAX"* ]]; then
 		echo "qualcommax set up nowifi successfully!"
 	fi
 fi
+
+#AX5400/AX6000 官方式刷机（RN01 / BE6500 Pro）：不刷 U-Boot/MIBIB，沿用原厂签名 APPSBL
+#与双槽分区；initramfs-factory.ubi 只含一个 kernel 卷（内含 initramfs），先用 ubiformat
+#刷入非活动 rootfs 槽并切换 flag_boot_rootfs，开机后再 sysupgrade -n 永久安装。
+#GENERAL.txt 里 CONFIG_TARGET_ROOTFS_INITRAMFS=n 在设备配置之后追加，故在此处强制覆盖。
+if [[ "$WRT_CONFIG" == "IPQ53XX-BE3600-PRO-RN01" || "$WRT_CONFIG" == "IPQ53XX-BE6500-PRO" ]]; then
+	sed -i '/^CONFIG_TARGET_ROOTFS_INITRAMFS=/d; /^# CONFIG_TARGET_ROOTFS_INITRAMFS is not set$/d' ./.config
+	echo "CONFIG_TARGET_ROOTFS_INITRAMFS=y" >> ./.config
+	echo "initramfs-factory.ubi enabled for $WRT_CONFIG"
+fi

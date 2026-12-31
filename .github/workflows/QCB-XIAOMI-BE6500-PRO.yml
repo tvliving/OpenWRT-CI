@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
 
 #CI项目：Xiaomi BE6500 Pro（IPQ5332/AP-MI01.2，512MiB NAND）
-#设备支持由 Scripts/Xiaomi-BE6500-Pro.sh 编译时注入，同时产出：
-#   IPQ53XX-BE6500-PRO（默认分区）/ IPQ53XX-BE6500-PRO-MERGED（合并大分区）
+#设备支持由 Scripts/Xiaomi-BE6500-Pro.sh 编译时注入，沿用原厂 U-Boot/MIBIB 与双槽分区：
+#   产出 initramfs-factory.ubi（ubiformat 刷入非活动 rootfs 槽）+ sysupgrade.bin（永久安装）
 name: QCB-XIAOMI-BE6500-PRO
 
 #CI计划
@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        CONFIG: [IPQ53XX-BE6500-PRO, IPQ53XX-BE6500-PRO-MERGED]
+        CONFIG: [IPQ53XX-BE6500-PRO]
         SOURCE: [VIKINGYFY/immortalwrt]
         BRANCH: [owrt]
 

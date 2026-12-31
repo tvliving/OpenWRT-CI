@@ -538,27 +538,14 @@ define Device/xiaomi_be6500-pro
 	IMAGE_SIZE := 44m
 	SUPPORTED_DEVICES += xiaomi,be6500-pro
 	DEVICE_PACKAGES := ipq-wifi-xiaomi_be6500
+ifneq ($(CONFIG_TARGET_ROOTFS_INITRAMFS),)
+	ARTIFACTS := initramfs-factory.ubi
+	ARTIFACT/initramfs-factory.ubi := append-image-stage initramfs-uImage.itb | ubinize-kernel
+endif
 endef
 TARGET_DEVICES += xiaomi_be6500-pro
-
-define Device/xiaomi_be6500-pro-merged
-	$(call Device/FitImage)
-	$(call Device/UbiFit)
-	DEVICE_VENDOR := Xiaomi
-	DEVICE_MODEL := BE6500 Pro
-	DEVICE_VARIANT := Merged
-	DEVICE_DTS_CONFIG := config@mi01.2
-	BLOCKSIZE := 128k
-	PAGESIZE := 2048
-	SOC := ipq5332
-	IMAGE_SIZE := 480m
-	SUPPORTED_DEVICES += xiaomi,be6500-pro-merged
-	DEVICE_PACKAGES := ipq-wifi-xiaomi_be6500
-endef
-TARGET_DEVICES += xiaomi_be6500-pro-merged
 MK_EOF
 fi
 
 grep -q 'TARGET_DEVICES += xiaomi_be6500-pro$' "$MK" || { echo "::error::BE6500 Pro 默认分区机型块注入失败"; exit 1; }
-grep -q 'TARGET_DEVICES += xiaomi_be6500-pro-merged$' "$MK" || { echo "::error::BE6500 Pro 合并分区机型块注入失败"; exit 1; }
-echo "== Xiaomi BE6500 Pro: 设备支持注入完成 =="
+echo "== Xiaomi BE6500 Pro: 设备支持注入完成（原厂双槽分区，AX6000 官方式）=="
