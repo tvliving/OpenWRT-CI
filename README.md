@@ -194,4 +194,7 @@ Config——自定义配置
 5. `sysupgrade -n -v /tmp/<sysupgrade.bin>` 永久写入并重启。
 
 > 注意：`initramfs-factory.ubi` 只用于首次过渡，不能作为正式固件长期运行。
+> 2026-12-31 补充：主仓库原厂 U-Boot 的 bootargs 指向 kernel + ubi_rootfs 卷，因此已为两台机型注入
+> target/linux/qualcommbe/base-files/lib/upgrade/platform.sh，sysupgrade 会把 kernel / ubi_rootfs / rootfs_data
+> 写入当前启动槽，而不是通用 nand.sh 默认的 rootfs 卷；同时按 45MiB/42MiB 原厂槽裁剪可选插件。
 > Xiaomi BE3600 2.5G（RD15）未带 OEM 证书链，仍沿用自建 U-Boot + 合并分区 MIBIB 的 factory/sysupgrade 方式，不受影响。
