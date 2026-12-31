@@ -7,9 +7,9 @@ name: QCB-XIAOMI-BE6500-PRO
 
 #CI计划
 on:
-  #定时编译：每周二、周五 北京时间 04:00（UTC 周一/周四 20:00）
+  #定时编译：每周一 北京时间 04:00（UTC 周日 20:00）
   schedule:
-    - cron: '0 20 * * 1,4'
+    - cron: '0 20 * * 0'
   #手动编译
   workflow_dispatch:
     inputs:

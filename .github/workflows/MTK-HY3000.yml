@@ -6,9 +6,9 @@ name: MTK-HY3000
 
 #CI计划
 on:
-  #定时编译：每周一、周四 北京时间 04:00（UTC 周日/周三 20:00）
+  #定时编译：每周一 北京时间 04:00（UTC 周日 20:00）
   schedule:
-    - cron: '0 20 * * 0,3'
+    - cron: '0 20 * * 0'
   #手动编译
   workflow_dispatch:
     inputs:
