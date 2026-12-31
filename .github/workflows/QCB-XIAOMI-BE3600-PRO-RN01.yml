@@ -82,8 +82,6 @@ jobs:
               # CONFIG_PACKAGE_stuntman-client is not set
               # CONFIG_PACKAGE_openssl-util is not set
               # CONFIG_PACKAGE_openssh-sftp-server is not set
-          - CONFIG: IPQ53XX-BE3600-PRO-RN01-MERGED
-            PACKAGE: ""
 
     #调用公用编译核心WRT-CORE.yml
     uses: ./.github/workflows/WRT-CORE.yml
