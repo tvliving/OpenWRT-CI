@@ -249,11 +249,6 @@
 
 &mdio {
 	status = "okay";
-	/* RD16 stock DTB: Motorcomm YT8821 at MDIO 0 (phy-id 4f51.ea19) */
-	yt8821_phy: phy@0 {
-		compatible = "ethernet-phy-id4f51.ea19";
-		reg = <0>;
-	};
 	/* Bus-level reset, as the stock DTB's phy-reset-gpio: the 6.18 MDIO
 	 * core only honours per-device reset-gpios for PHYs, not for the
 	 * switch, but releases a bus reset before scanning.
@@ -262,13 +257,15 @@
 	reset-delay-us = <10000>;
 	reset-post-delay-us = <100000>;
 
-	/* The MDIO bus also carries a Motorcomm YT8821 2.5G PHY at 0x07
-	 * (id 0x4f51ea19, read on stock); 0x0c is empty on this unit. Not
-	 * described yet: the 2.5G port is reported faulty and stays unused.
-	 * GPIO51 is the stock bus-wide PHY/switch reset. It idles as an input
+	/* RD16 stock DTB: Motorcomm YT8821 at MDIO 0 (phy-id 4f51.ea19) */
+	yt8821_phy: phy@0 {
+		compatible = "ethernet-phy-id4f51.ea19";
+		reg = <0>;
+	};
+
+	/* GPIO51 is the stock bus-wide PHY/switch reset. It idles as an input
 	 * with pull-down, i.e. the YT9215S stays in reset unless U-Boot brought
-	 * up its network (it does not on an autonomous bootmiwifi boot): the
-	 * MDIO core releases it when the bus registers.
+	 * up its network: the MDIO core releases it when the bus registers.
 	 */
 
 	/* Motorcomm YT9215S: LAN1-3 = internal PHYs 1-3 (stock "Lan2: Phy2"),
