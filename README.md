@@ -198,3 +198,16 @@ Config——自定义配置
 > target/linux/qualcommbe/base-files/lib/upgrade/platform.sh，sysupgrade 会把 kernel / ubi_rootfs / rootfs_data
 > 写入当前启动槽，而不是通用 nand.sh 默认的 rootfs 卷；同时按 45MiB/42MiB 原厂槽裁剪可选插件。
 > Xiaomi BE3600 2.5G（RD15）未带 OEM 证书链，仍沿用自建 U-Boot + 合并分区 MIBIB 的 factory/sysupgrade 方式，不受影响。
+
+## Xiaomi BE3600 标准版 (RD16) 刷机说明
+
+IPQ5332/AP-MI04.1-C2，machid 0x8060007，128 MiB ESMT SPI-NAND；原厂 APPSBL 无 OEM 证书链，
+可刷自编译 U-Boot。独立工作流 `QCB-XIAOMI-BE3600-RD16`，产出两套固件：
+
+- `IPQ53XX-BE3600-RD16`：默认/官方分区（`rootfs` 42 MiB + `rootfs_1` 42 MiB），配套 `uboot-qsdk12.5-build` 的 `xiaomi_be3600-rd16-stock` U-Boot 与 `mibib-xiaomi_be3600-rd16-stock.bin`；
+- `IPQ53XX-BE3600-RD16-MERGED`：合并大分区（`rootfs` 0x01040000..0x08000000，111.75 MiB），配套 `xiaomi_be3600-rd16-merged` U-Boot 与 `mibib-xiaomi_be3600-rd16-merged.bin`。
+
+每套均产出 `factory.ubi` 与 `sysupgrade.bin`。先刷对应 U-Boot + MIBIB，再刷 `factory.ubi`；
+进入 OpenWrt 后可用 `sysupgrade -n -v` 永久升级。RD16 真机原厂分区为 `mtd2=0:MIBIB`、
+`mtd13=0:APPSBLENV`、`mtd14=0:APPSBL`、`mtd15=0:APPSBL_1`、`mtd17=0:ART`、
+`mtd19=rootfs`、`mtd20=rootfs_1`、`mtd23=overlay`。刷机前请备份 ART 及原厂分区。
